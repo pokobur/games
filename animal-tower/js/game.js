@@ -39,6 +39,7 @@
         sliderSE: $('slider-se'), sliderBGM: $('slider-bgm'),
         valSE: $('val-se'), valBGM: $('val-bgm'),
         baseSizeGroup: $('base-size-group'),
+        bgThemeGroup: $('bg-theme-group'),
         feedbackText: $('feedback-text'), btnSendFeedback: $('btn-send-feedback'),
         btnTitleRanking: $('btn-title-ranking'), btnResultHome: $('btn-result-home'),
         titleBest: $('title-best'),
@@ -79,6 +80,7 @@
     let lastEntryId = null;
     let lastResult = null;
     let lastDefId = null;
+    let bgTheme = 'forest';
 
     /* ==========================================================
        初期化
@@ -91,6 +93,7 @@
         refreshSoundBtn();
 
         BASE.w = Storage.getBaseSize();
+        bgTheme = Storage.getBgTheme();
         ui.titleBest.textContent = Storage.getBest().toLocaleString();
         drawTitleAnimals();
 
@@ -106,6 +109,11 @@
         if (ui.baseSizeGroup) {
             ui.baseSizeGroup.querySelectorAll('.toggle-btn').forEach((btn) => {
                 btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === BASE.w);
+            });
+        }
+        if (ui.bgThemeGroup) {
+            ui.bgThemeGroup.querySelectorAll('.toggle-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.theme === bgTheme);
             });
         }
 
@@ -135,7 +143,7 @@
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
         k = canvas.width / W;
-        BG.build(W, H, k, BASE);
+        BG.build(W, H, k, BASE, bgTheme);
     }
 
     function resetWorld() {
@@ -628,10 +636,28 @@
             ui.baseSizeGroup.querySelectorAll('.toggle-btn').forEach((b) => {
                 b.classList.toggle('active', b === btn);
             });
-            BG.build(W, H, k, BASE);
+            BG.build(W, H, k, BASE, bgTheme);
             resetWorld();
             toast(`だいざを「${btn.textContent}」に したよ`);
         });
+
+        // 背景テーマ変更
+        if (ui.bgThemeGroup) {
+            ui.bgThemeGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-btn');
+                if (!btn) return;
+                const newTheme = btn.dataset.theme;
+                if (!newTheme || newTheme === bgTheme) return;
+                Sound.click();
+                bgTheme = newTheme;
+                Storage.setBgTheme(newTheme);
+                ui.bgThemeGroup.querySelectorAll('.toggle-btn').forEach((b) => {
+                    b.classList.toggle('active', b === btn);
+                });
+                BG.build(W, H, k, BASE, bgTheme);
+                toast(`はいけいを「${btn.textContent}」に したよ`);
+            });
+        }
 
         // ごいけん・ごようぼうフォーム送信 (FormSubmit API によるアプリ内非同期送信)
         let isSendingFeedback = false;

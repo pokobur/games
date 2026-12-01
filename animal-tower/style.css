@@ -521,6 +521,17 @@ input[type="range"]::-webkit-slider-thumb {
     box-shadow: 0 1px 0 var(--ink);
 }
 
+#bg-theme-group {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+#bg-theme-group .toggle-btn {
+    font-size: 11px;
+    padding: 6px 2px;
+    white-space: nowrap;
+}
+
 /* ご意見・ご要望フォーム */
 .feedback-box {
     background: #fff8eb;

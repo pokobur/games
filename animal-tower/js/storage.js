@@ -14,8 +14,10 @@
         seVol: 'animalTower.seVol.v1',
         bgmVol: 'animalTower.bgmVol.v1',
         baseSize: 'animalTower.baseSize.v1',
+        bgTheme: 'animalTower.bgTheme.v1',
     };
     const MAX_RANK = 10;
+    const VALID_THEMES = ['forest', 'sea', 'night', 'snow', 'jungle'];
 
     /**
      * 直近の日曜日 00:00:00 (週の起点) の日付文字列 (YYYY-MM-DD) を返す
@@ -147,6 +149,15 @@
 
         setBaseSize(s) {
             write(KEY.baseSize, Number(s) || 230);
+        },
+
+        getBgTheme() {
+            const t = read(KEY.bgTheme, 'forest');
+            return VALID_THEMES.includes(t) ? t : 'forest';
+        },
+
+        setBgTheme(t) {
+            if (VALID_THEMES.includes(t)) write(KEY.bgTheme, t);
         },
     };
 

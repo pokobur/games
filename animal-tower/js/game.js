@@ -41,7 +41,7 @@
         baseSizeGroup: $('base-size-group'),
         bgThemeGroup: $('bg-theme-group'),
         feedbackText: $('feedback-text'), btnSendFeedback: $('btn-send-feedback'),
-        btnTitleRanking: $('btn-title-ranking'), btnResultHome: $('btn-result-home'),
+        btnTitleRanking: $('btn-title-ranking'), btnResultSettings: $('btn-result-settings'),
         titleBest: $('title-best'),
         resTitle: $('result-title'), resSub: $('result-sub'),
         resCount: $('res-count'), resHeight: $('res-height'), resScore: $('res-score'),
@@ -574,7 +574,6 @@
         $('btn-retry').addEventListener('click', startGame);
         if (ui.btnContinue) ui.btnContinue.addEventListener('click', triggerContinueRewardAd);
         ui.btnHome.addEventListener('click', goToTitle);
-        ui.btnResultHome.addEventListener('click', goToTitle);
 
         // あそびかた（ルール）モーダル
         ui.btnRulesOpen.addEventListener('click', () => {
@@ -594,10 +593,12 @@
         });
 
         // 設定モーダル
-        ui.btnSettingsOpen.addEventListener('click', () => {
+        const openSettings = () => {
             Sound.click();
             show(ui.settings);
-        });
+        };
+        ui.btnSettingsOpen.addEventListener('click', openSettings);
+        if (ui.btnResultSettings) ui.btnResultSettings.addEventListener('click', openSettings);
         ui.btnSettingsClose.addEventListener('click', () => {
             Sound.click();
             hide(ui.settings);
@@ -638,6 +639,10 @@
             });
             BG.build(W, H, k, BASE, bgTheme);
             resetWorld();
+            if (ui.result.classList.contains('show') && ui.btnContinue) {
+                ui.btnContinue.style.display = 'none';
+                if (ui.actionRow) ui.actionRow.classList.remove('has-continue');
+            }
             toast(`だいざを「${btn.textContent}」に したよ`);
         });
 

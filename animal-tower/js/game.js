@@ -561,8 +561,11 @@
         if (!ui.newsBadge) return;
         const latest = getLatestNewsDate();
         const seen = Storage.getNewsSeen();
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const isUpdatedToday = !!latest && latest === today;
         const hasUnread = !!latest && (!seen || latest > seen);
-        ui.newsBadge.classList.toggle('show', hasUnread);
+        ui.newsBadge.classList.toggle('show', isUpdatedToday || hasUnread);
     }
 
     function renderNews() {

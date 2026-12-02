@@ -32,16 +32,18 @@
         count: $('hud-count'), height: $('hud-height'), score: $('hud-score'),
         btnSound: $('btn-sound'), btnRanking: $('btn-ranking'), btnHome: $('btn-home'),
         btnLeft: $('btn-rot-left'), btnRight: $('btn-rot-right'),
-        title: $('screen-title'), result: $('screen-result'), ranking: $('screen-ranking'),
-        rules: $('screen-rules'), settings: $('screen-settings'),
+        title: $('screen-title'), theme: $('screen-theme'), result: $('screen-result'), ranking: $('screen-ranking'),
+        rules: $('screen-rules'), settings: $('screen-settings'), news: $('screen-news'),
+        themeCardList: $('theme-card-list'), btnThemeBack: $('btn-theme-back'),
         btnRulesOpen: $('btn-rules-open'), btnRulesClose: $('btn-rules-close'), btnRulesOk: $('btn-rules-ok'),
         btnSettingsOpen: $('btn-settings-open'), btnSettingsClose: $('btn-settings-close'),
+        btnNewsOpen: $('btn-news-open'), btnNewsClose: $('btn-news-close'),
+        newsBadge: $('news-badge'), newsList: $('news-list'),
         sliderSE: $('slider-se'), sliderBGM: $('slider-bgm'),
         valSE: $('val-se'), valBGM: $('val-bgm'),
         baseSizeGroup: $('base-size-group'),
-        bgThemeGroup: $('bg-theme-group'),
         feedbackText: $('feedback-text'), btnSendFeedback: $('btn-send-feedback'),
-        btnTitleRanking: $('btn-title-ranking'), btnResultSettings: $('btn-result-settings'),
+        btnTitleRanking: $('btn-title-ranking'), btnResultTheme: $('btn-result-theme'), btnResultSettings: $('btn-result-settings'),
         titleBest: $('title-best'),
         resTitle: $('result-title'), resSub: $('result-sub'),
         resCount: $('res-count'), resHeight: $('res-height'), resScore: $('res-score'),
@@ -81,6 +83,7 @@
     let lastResult = null;
     let lastDefId = null;
     let bgTheme = 'forest';
+    let rosterTheme = 'forest';
     let rankingSize = BASE.w;
 
     /* ==========================================================
@@ -96,6 +99,7 @@
         BASE.w = Storage.getBaseSize();
         rankingSize = BASE.w;
         bgTheme = Storage.getBgTheme();
+        rosterTheme = bgTheme;
         ui.titleBest.textContent = Storage.getBest().toLocaleString();
         drawTitleAnimals();
 
@@ -113,11 +117,7 @@
                 btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === BASE.w);
             });
         }
-        if (ui.bgThemeGroup) {
-            ui.bgThemeGroup.querySelectorAll('.toggle-btn').forEach((btn) => {
-                btn.classList.toggle('active', btn.dataset.theme === bgTheme);
-            });
-        }
+        refreshNewsBadge();
 
         engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
         engine.gravity.y = 0.95;
@@ -172,15 +172,41 @@
     function startGame() {
         Sound.unlock();
         Sound.click();
+        rosterTheme = bgTheme;
+        lastDefId = null;
         resetWorld();
         document.body.classList.remove('in-title');
+        hide(ui.title);
+        if (ui.theme) hide(ui.theme);
+        hide(ui.result);
+        hide(ui.ranking);
+        hide(ui.rules);
+        hide(ui.settings);
+        if (ui.news) hide(ui.news);
+        state = 'aim';
+        spawn();
+    }
+
+    function openThemeSelect() {
+        Sound.unlock();
+        Sound.click();
+        document.body.classList.add('in-title');
         hide(ui.title);
         hide(ui.result);
         hide(ui.ranking);
         hide(ui.rules);
         hide(ui.settings);
-        state = 'aim';
-        spawn();
+        if (ui.news) hide(ui.news);
+        if (ui.theme) show(ui.theme);
+        setLocked(true);
+    }
+
+    function startWithTheme(theme) {
+        bgTheme = theme;
+        Storage.setBgTheme(theme);
+        BG.build(W, H, k, BASE, bgTheme);
+        rosterTheme = theme;
+        startGame();
     }
 
     function goToTitle() {
@@ -188,10 +214,12 @@
         state = 'title';
         document.body.classList.add('in-title');
         resetWorld();
+        if (ui.theme) hide(ui.theme);
         hide(ui.result);
         hide(ui.ranking);
         hide(ui.rules);
         hide(ui.settings);
+        if (ui.news) hide(ui.news);
         show(ui.title);
         ui.titleBest.textContent = Storage.getBest().toLocaleString();
         setLocked(true);
@@ -201,7 +229,7 @@
        動物の生成・落下・設置
        ========================================================== */
     function pickDef() {
-        const list = Animals.list;
+        const list = Animals.byTheme(rosterTheme);
         let d;
         do {
             d = list[Math.floor(Math.random() * list.length)];
@@ -513,6 +541,47 @@
         });
     }
 
+    function formatNewsDate(iso) {
+        const parts = String(iso || '').split('-');
+        return parts.length === 3 ? `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}` : String(iso || '');
+    }
+
+    function getLatestNewsDate() {
+        const list = Array.isArray(window.TowerNews) ? window.TowerNews : [];
+        let latest = null;
+        for (const item of list) {
+            if (item && typeof item.date === 'string' && (!latest || item.date > latest)) {
+                latest = item.date;
+            }
+        }
+        return latest;
+    }
+
+    function refreshNewsBadge() {
+        if (!ui.newsBadge) return;
+        const latest = getLatestNewsDate();
+        const seen = Storage.getNewsSeen();
+        const hasUnread = !!latest && (!seen || latest > seen);
+        ui.newsBadge.classList.toggle('show', hasUnread);
+    }
+
+    function renderNews() {
+        if (!ui.newsList) return;
+        const list = Array.isArray(window.TowerNews) ? window.TowerNews : [];
+        ui.newsList.innerHTML = '';
+        list.forEach((item) => {
+            const li = document.createElement('li');
+            const dt = document.createElement('b');
+            dt.className = 'news-date';
+            dt.textContent = formatNewsDate(item.date);
+            const tx = document.createElement('span');
+            tx.className = 'news-text';
+            tx.textContent = item.text;
+            li.append(dt, tx);
+            ui.newsList.appendChild(li);
+        });
+    }
+
     /* ==========================================================
        入力
        ========================================================== */
@@ -576,8 +645,19 @@
         bindRot(ui.btnRight, 1);
 
         // UI ボタン
-        $('btn-start').addEventListener('click', startGame);
+        $('btn-start').addEventListener('click', openThemeSelect);
         $('btn-retry').addEventListener('click', startGame);
+        if (ui.btnResultTheme) ui.btnResultTheme.addEventListener('click', openThemeSelect);
+        if (ui.themeCardList) {
+            ui.themeCardList.addEventListener('click', (e) => {
+                const card = e.target.closest('.theme-card');
+                if (!card) return;
+                const theme = card.dataset.theme;
+                if (!theme) return;
+                startWithTheme(theme);
+            });
+        }
+        if (ui.btnThemeBack) ui.btnThemeBack.addEventListener('click', goToTitle);
         if (ui.btnContinue) ui.btnContinue.addEventListener('click', triggerContinueRewardAd);
         ui.btnHome.addEventListener('click', goToTitle);
 
@@ -601,6 +681,7 @@
         // 設定モーダル
         const openSettings = () => {
             Sound.click();
+            refreshNewsBadge();
             show(ui.settings);
         };
         ui.btnSettingsOpen.addEventListener('click', openSettings);
@@ -612,6 +693,29 @@
         ui.settings.addEventListener('click', (e) => {
             if (e.target === ui.settings) hide(ui.settings);
         });
+
+        // おしらせモーダル
+        if (ui.btnNewsOpen) {
+            ui.btnNewsOpen.addEventListener('click', () => {
+                Sound.click();
+                renderNews();
+                const latest = getLatestNewsDate();
+                if (latest) Storage.setNewsSeen(latest);
+                refreshNewsBadge();
+                show(ui.news);
+            });
+        }
+        if (ui.btnNewsClose) {
+            ui.btnNewsClose.addEventListener('click', () => {
+                Sound.click();
+                hide(ui.news);
+            });
+        }
+        if (ui.news) {
+            ui.news.addEventListener('click', (e) => {
+                if (e.target === ui.news) hide(ui.news);
+            });
+        }
 
         // 音量スライダー
         ui.sliderSE.addEventListener('input', (e) => {
@@ -651,24 +755,6 @@
             }
             toast(`だいざを「${btn.textContent}」に したよ`);
         });
-
-        // 背景テーマ変更
-        if (ui.bgThemeGroup) {
-            ui.bgThemeGroup.addEventListener('click', (e) => {
-                const btn = e.target.closest('.toggle-btn');
-                if (!btn) return;
-                const newTheme = btn.dataset.theme;
-                if (!newTheme || newTheme === bgTheme) return;
-                Sound.click();
-                bgTheme = newTheme;
-                Storage.setBgTheme(newTheme);
-                ui.bgThemeGroup.querySelectorAll('.toggle-btn').forEach((b) => {
-                    b.classList.toggle('active', b === btn);
-                });
-                BG.build(W, H, k, BASE, bgTheme);
-                toast(`はいけいを「${btn.textContent}」に したよ`);
-            });
-        }
 
         // ごいけん・ごようぼうフォーム送信 (FormSubmit API によるアプリ内非同期送信)
         let isSendingFeedback = false;
@@ -1245,22 +1331,24 @@
         const map = {};
         Animals.list.forEach((d) => { map[d.id] = d; });
 
-        // 動物たちの配置定義 [id, x, y(足元), angle, scale]
+        // 動物たちの配置定義 [id, x, y(足元), angle, scale] (もりロスター)
         const scene = [
             // 1段目（土台）
-            ['platypus', 170, 240, -0.04, 1.25],
-            ['elephant', 300, 240, 0, 1.2],
-            ['turtle', 435, 240, 0.04, 1.25],
+            ['boar', 175, 240, -0.03, 1.15],
+            ['bear', 300, 240, 0, 1.18],
+            ['wolf', 425, 240, 0.03, 1.15],
             // 左右のサポーター
-            ['giraffe', 105, 242, 0.06, 1.15],
-            ['camel', 498, 242, -0.06, 1.15],
+            ['deer', 105, 242, 0.05, 1.1],
+            ['fox', 492, 242, -0.05, 1.1],
+            // 足元の小さいキャラ
+            ['ant', 236, 240, -0.04, 1.15],
+            ['mouse', 366, 240, 0.04, 1.15],
             // 2段目
-            ['panda', 245, 185, -0.07, 1.2],
-            ['lion', 360, 185, 0.06, 1.18],
+            ['mole', 242, 184, -0.06, 1.15],
+            ['squirrel', 362, 184, 0.06, 1.15],
             // 3段目（てっぺん）
-            ['kangaroo', 185, 138, -0.09, 1.1],
-            ['penguin', 300, 130, 0.02, 1.25],
-            ['shoebill', 420, 135, 0.08, 1.1],
+            ['rabbit', 255, 132, -0.06, 1.12],
+            ['woodpecker', 355, 134, 0.07, 1.12],
         ];
 
         scene.forEach(([id, x, y, a, s]) => {

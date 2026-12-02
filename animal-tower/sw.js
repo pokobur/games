@@ -1,7 +1,7 @@
 /* ==========================================================
    sw.js - ぐらぐら どうぶつタワー Service Worker (PWA)
    ========================================================== */
-const CACHE_NAME = 'animal-tower-v6';
+const CACHE_NAME = 'animal-tower-v9';
 
 const PRECACHE_ASSETS = [
     './',
@@ -20,6 +20,7 @@ const PRECACHE_ASSETS = [
     './js/storage.js',
     './js/audio.js',
     './js/pwa.js',
+    './js/news.js',
     './js/game.js',
 ];
 

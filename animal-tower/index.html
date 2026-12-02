@@ -87,6 +87,46 @@
                 </div>
             </section>
 
+            <!-- テーマ選択画面 -->
+            <section id="screen-theme" class="overlay">
+                <div class="panel theme-panel">
+                    <h2 class="modal-title">テーマを えらんでね</h2>
+                    <div class="theme-list" id="theme-card-list">
+                        <button type="button" class="theme-card theme-forest" data-theme="forest">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">🌳</span>
+                            <span class="theme-name">もり</span>
+                            <span class="theme-chars">🐻🦌🐰</span>
+                        </button>
+                        <button type="button" class="theme-card theme-sea" data-theme="sea">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">🌊</span>
+                            <span class="theme-name">うみ</span>
+                            <span class="theme-chars">🦀🐙🐳</span>
+                        </button>
+                        <button type="button" class="theme-card theme-night" data-theme="night">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">🌙</span>
+                            <span class="theme-name">よる</span>
+                            <span class="theme-chars">🦉🦇🐱</span>
+                        </button>
+                        <button type="button" class="theme-card theme-snow" data-theme="snow">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">❄️</span>
+                            <span class="theme-name">ゆき</span>
+                            <span class="theme-chars">🐧🐻‍❄️🦭</span>
+                        </button>
+                        <button type="button" class="theme-card theme-jungle" data-theme="jungle">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">🦜</span>
+                            <span class="theme-name">ジャングル</span>
+                            <span class="theme-chars">🐒🦁🐘</span>
+                        </button>
+                    </div>
+                    <button type="button" id="btn-theme-back" class="sub-btn theme-back-btn">もどる</button>
+                </div>
+            </section>
+
             <!-- あそびかた（ルール一覧）モーダル -->
             <section id="screen-rules" class="overlay modal">
                 <div class="panel rules-panel">
@@ -128,6 +168,13 @@
                                 <p>タワーが てっぺんの はたに とどくと クリアボーナス ＋1,000てん！</p>
                             </div>
                         </div>
+                        <div class="rule-card">
+                            <div class="rule-icon">⭐</div>
+                            <div class="rule-text">
+                                <b>スコアの けいさん</b>
+                                <p>1ぴき つむごとに 100てん、たかさ 1cm ごとに 10てん。てっぺんに とどくと ボーナス 1,000てん！</p>
+                            </div>
+                        </div>
                     </div>
                     <button id="btn-rules-ok" class="big-btn ok-btn">わかった！</button>
                 </div>
@@ -138,6 +185,11 @@
                 <div class="panel settings-panel">
                     <button class="close-btn" id="btn-settings-close" aria-label="とじる"><i class="fa-solid fa-xmark"></i></button>
                     <h2 class="modal-title">⚙️ せってい</h2>
+
+                    <button type="button" id="btn-news-open" class="sub-btn news-open-btn">
+                        🔔 おしらせ
+                        <span id="news-badge" class="news-badge" aria-hidden="true"></span>
+                    </button>
 
                     <div class="settings-group">
                         <div class="setting-item">
@@ -164,19 +216,6 @@
                                 <button type="button" class="toggle-btn" data-size="190">ちいさめ</button>
                                 <button type="button" class="toggle-btn active" data-size="230">ふつう</button>
                                 <button type="button" class="toggle-btn" data-size="270">おおきめ</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-item">
-                            <div class="setting-label">
-                                <span><i class="fa-solid fa-image"></i> はいけい</span>
-                            </div>
-                            <div class="btn-toggle-group" id="bg-theme-group">
-                                <button type="button" class="toggle-btn active" data-theme="forest">🌳 もり</button>
-                                <button type="button" class="toggle-btn" data-theme="sea">🌊 うみ</button>
-                                <button type="button" class="toggle-btn" data-theme="night">🌙 よる</button>
-                                <button type="button" class="toggle-btn" data-theme="snow">❄️ ゆき</button>
-                                <button type="button" class="toggle-btn" data-theme="jungle">🦜 ジャングル</button>
                             </div>
                         </div>
                     </div>
@@ -217,6 +256,7 @@
                         <div class="row">
                             <button id="btn-share" class="sub-btn"><i class="fa-solid fa-share-nodes"></i> シェア</button>
                             <button id="btn-result-ranking" class="sub-btn"><i class="fa-solid fa-trophy"></i> ランキング</button>
+                            <button id="btn-result-theme" class="sub-btn">🎨 テーマをかえる</button>
                             <button id="btn-result-settings" class="sub-btn"><i class="fa-solid fa-gear"></i> せってい</button>
                         </div>
                     </div>
@@ -235,6 +275,15 @@
                     </div>
                     <ol id="ranking-list" class="ranking-list"></ol>
                     <p class="ranking-reset-note"><i class="fa-solid fa-calendar-days"></i> まいしゅう にちようび 0:00 に リセットされるよ</p>
+                </div>
+            </section>
+
+            <!-- おしらせモーダル -->
+            <section id="screen-news" class="overlay modal">
+                <div class="panel news-panel">
+                    <button class="close-btn" id="btn-news-close" aria-label="とじる"><i class="fa-solid fa-xmark"></i></button>
+                    <h2 class="modal-title">🔔 おしらせ</h2>
+                    <ul id="news-list" class="news-list"></ul>
                 </div>
             </section>
 
@@ -259,6 +308,7 @@
     <script src="js/background.js"></script>
     <script src="js/share.js"></script>
     <script src="js/pwa.js"></script>
+    <script src="js/news.js"></script>
     <script src="js/game.js"></script>
 </body>
 </html>

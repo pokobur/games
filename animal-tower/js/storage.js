@@ -15,6 +15,7 @@
         bgmVol: 'animalTower.bgmVol.v1',
         baseSize: 'animalTower.baseSize.v1',
         bgTheme: 'animalTower.bgTheme.v1',
+        newsSeen: 'animalTower.newsSeen.v1',
     };
     const MAX_RANK = 10;
     const VALID_THEMES = ['forest', 'sea', 'night', 'snow', 'jungle'];
@@ -179,6 +180,15 @@
 
         setBgTheme(t) {
             if (VALID_THEMES.includes(t)) write(KEY.bgTheme, t);
+        },
+
+        getNewsSeen() {
+            const v = read(KEY.newsSeen, null);
+            return typeof v === 'string' && v ? v : null;
+        },
+
+        setNewsSeen(date) {
+            if (typeof date === 'string' && date) write(KEY.newsSeen, date);
         },
     };
 

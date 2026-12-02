@@ -727,6 +727,10 @@ input[type="range"]::-webkit-slider-thumb {
 /* ---------- ランキング ---------- */
 .ranking-title { margin: 0 0 10px; font-size: 24px; font-weight: 900; }
 
+#ranking-size-group {
+    margin: 0 0 10px;
+}
+
 .close-btn {
     position: absolute;
     top: 10px;

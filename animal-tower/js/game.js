@@ -47,7 +47,7 @@
         resCount: $('res-count'), resHeight: $('res-height'), resScore: $('res-score'),
         resBest: $('res-best'), resName: $('res-name'),
         btnContinue: $('btn-continue'), actionRow: $('action-row'),
-        rankingList: $('ranking-list'), toast: $('toast'),
+        rankingSizeGroup: $('ranking-size-group'), rankingList: $('ranking-list'), toast: $('toast'),
     };
 
     /* ---------- 状態 ---------- */
@@ -81,6 +81,7 @@
     let lastResult = null;
     let lastDefId = null;
     let bgTheme = 'forest';
+    let rankingSize = BASE.w;
 
     /* ==========================================================
        初期化
@@ -93,6 +94,7 @@
         refreshSoundBtn();
 
         BASE.w = Storage.getBaseSize();
+        rankingSize = BASE.w;
         bgTheme = Storage.getBgTheme();
         ui.titleBest.textContent = Storage.getBest().toLocaleString();
         drawTitleAnimals();
@@ -472,12 +474,17 @@
     }
 
     function renderRanking() {
-        const list = Storage.getRanking();
+        if (ui.rankingSizeGroup) {
+            ui.rankingSizeGroup.querySelectorAll('.toggle-btn').forEach((b) => {
+                b.classList.toggle('active', parseInt(b.dataset.size, 10) === rankingSize);
+            });
+        }
+        const list = Storage.getRanking(rankingSize);
         ui.rankingList.innerHTML = '';
         if (!list.length) {
             const li = document.createElement('li');
             li.className = 'empty';
-            li.textContent = 'まだ きろくが ないよ。あそんでみよう！';
+            li.textContent = 'この だいざの きろくは まだ ないよ。あそんでみよう！';
             ui.rankingList.appendChild(li);
             return;
         }
@@ -496,8 +503,7 @@
             nm.textContent = (e.name || 'ななしさん') + (e.clear ? ' 👑' : '');
             const meta = document.createElement('span');
             meta.className = 'meta';
-            const sizeLabel = e.baseSize === 190 ? 'ちいさめ' : e.baseSize === 270 ? 'おおきめ' : 'ふつう';
-            meta.textContent = `🐾${e.count}ひき・📏${Number(e.height).toFixed(1)}cm・だい:${sizeLabel}・${d.getMonth() + 1}/${d.getDate()}`;
+            meta.textContent = `🐾${e.count}ひき・📏${Number(e.height).toFixed(1)}cm・${d.getMonth() + 1}/${d.getDate()}`;
             who.append(nm, meta);
             const pts = document.createElement('span');
             pts.className = 'pts';
@@ -724,9 +730,21 @@
 
         const openRanking = () => {
             Sound.click();
+            rankingSize = BASE.w;
             renderRanking();
             show(ui.ranking);
         };
+        if (ui.rankingSizeGroup) {
+            ui.rankingSizeGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-btn');
+                if (!btn) return;
+                const sz = parseInt(btn.dataset.size, 10);
+                if (!sz || sz === rankingSize) return;
+                Sound.click();
+                rankingSize = sz;
+                renderRanking();
+            });
+        }
         ui.btnRanking.addEventListener('click', openRanking);
         ui.btnTitleRanking.addEventListener('click', openRanking);
         $('btn-result-ranking').addEventListener('click', openRanking);

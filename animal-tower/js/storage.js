@@ -18,6 +18,12 @@
     };
     const MAX_RANK = 10;
     const VALID_THEMES = ['forest', 'sea', 'night', 'snow', 'jungle'];
+    const VALID_BASE_SIZES = [190, 230, 270];
+
+    function normalizeBaseSize(s) {
+        const n = Number(s);
+        return VALID_BASE_SIZES.includes(n) ? n : 230;
+    }
 
     /**
      * 直近の日曜日 00:00:00 (週の起点) の日付文字列 (YYYY-MM-DD) を返す
@@ -65,21 +71,36 @@
             return getCurrentWeekKey();
         },
 
-        getRanking() {
+        getRanking(baseSize) {
             checkWeeklyReset();
-            const list = read(KEY.ranking, []);
-            return Array.isArray(list) ? list : [];
+            const raw = read(KEY.ranking, []);
+            const list = Array.isArray(raw) ? raw : [];
+            if (baseSize === undefined) return list;
+            const target = normalizeBaseSize(baseSize);
+            return list
+                .filter((e) => normalizeBaseSize(e.baseSize) === target)
+                .sort((a, b) => b.score - a.score || b.count - a.count || a.date - b.date);
         },
 
-        /** エントリーを追加し、ランクイン順位(1始まり)を返す。圏外なら 0 */
+        /** エントリーを追加し、同じ台座サイズ内でのランクイン順位(1始まり)を返す。圏外なら 0 */
         addRanking(entry) {
             checkWeeklyReset();
             const list = this.getRanking();
             list.push(entry);
             list.sort((a, b) => b.score - a.score || b.count - a.count || a.date - b.date);
-            const trimmed = list.slice(0, MAX_RANK);
+            const counts = { 190: 0, 230: 0, 270: 0 };
+            const trimmed = [];
+            for (const item of list) {
+                const sz = normalizeBaseSize(item.baseSize);
+                if (counts[sz] < MAX_RANK) {
+                    counts[sz] += 1;
+                    trimmed.push(item);
+                }
+            }
             write(KEY.ranking, trimmed);
-            const idx = trimmed.findIndex((e) => e.id === entry.id);
+            const entrySize = normalizeBaseSize(entry.baseSize);
+            const sameSize = trimmed.filter((e) => normalizeBaseSize(e.baseSize) === entrySize);
+            const idx = sameSize.findIndex((e) => e.id === entry.id);
             return idx + 1;
         },
 

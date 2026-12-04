@@ -599,14 +599,14 @@ input[type="range"]::-webkit-slider-thumb {
 /* ---------- テーマ選択画面 ---------- */
 .theme-panel {
     width: min(370px, 96%);
-    padding: 16px 14px 14px;
+    padding: 15px 14px 12px;
 }
 
 .theme-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 7px;
+    margin-bottom: 10px;
 }
 
 .theme-card {
@@ -616,7 +616,7 @@ input[type="range"]::-webkit-slider-thumb {
     border: 3px solid var(--ink);
     background: #fff;
     border-radius: 16px;
-    padding: 14px 12px 10px;
+    padding: 12px 12px 9px;
     box-shadow: 0 4px 0 var(--ink);
     display: grid;
     grid-template-columns: 36px 1fr auto;
@@ -646,6 +646,7 @@ input[type="range"]::-webkit-slider-thumb {
 .theme-night .theme-band  { background: linear-gradient(90deg, #fa9d7c, #ffe7be); }
 .theme-snow .theme-band   { background: linear-gradient(90deg, #a8daf7, #f0f9ff); }
 .theme-jungle .theme-band { background: linear-gradient(90deg, #6dc077, #d4f5c9); }
+.theme-custom .theme-band { background: linear-gradient(90deg, #ffadad, #ffd6a5, #fdffb6, #caffbf, #9bf6ff, #bdb2ff); }
 
 .theme-emoji {
     font-size: 26px;
@@ -669,6 +670,170 @@ input[type="range"]::-webkit-slider-thumb {
     width: 100%;
     padding: 9px;
     font-size: 14px;
+}
+
+/* ---------- キャラカスタム編集画面 ---------- */
+.custom-panel {
+    width: min(380px, 98%);
+    max-height: 95%;
+    padding: 14px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.custom-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.custom-preset-group {
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.custom-bg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.custom-sub-label {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--ink-soft);
+    text-align: left;
+}
+
+.custom-bg-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+}
+
+.custom-bg-group .toggle-btn {
+    flex: 1 1 auto;
+    padding: 5px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.custom-counter {
+    margin: 0 0 6px;
+    padding: 5px 8px;
+    background: #fff;
+    border: 2px solid rgba(90, 61, 43, .28);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+}
+
+.custom-counter.ready {
+    background: #eefbe6;
+    border-color: var(--green-dark);
+    color: var(--green-dark);
+}
+
+.custom-roster-scroll {
+    flex: 1;
+    min-height: 140px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #fffaf0;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 6px 8px 8px;
+    text-align: left;
+}
+
+.custom-group-header {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 8px 0 4px;
+    padding-bottom: 2px;
+    border-bottom: 2px dashed rgba(90, 61, 43, .2);
+}
+
+.custom-group-header:first-child {
+    margin-top: 2px;
+}
+
+.custom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.custom-char-btn {
+    border: 2.5px solid rgba(90, 61, 43, .35);
+    background: #fff;
+    border-radius: 11px;
+    padding: 6px 3px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    opacity: 0.48;
+    color: var(--ink);
+    transition: opacity .1s, transform .08s, border-color .1s, background .1s;
+}
+
+.custom-char-btn.selected {
+    opacity: 1;
+    border: 3px solid var(--green-dark);
+    background: #e8fad9;
+    box-shadow: 0 3px 0 var(--green-dark);
+}
+
+.custom-char-btn:active {
+    transform: scale(.96);
+}
+
+.custom-char-emoji {
+    font-size: 21px;
+    line-height: 1.05;
+}
+
+.custom-char-name {
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.custom-actions {
+    display: grid;
+    grid-template-columns: 0.8fr 1.5fr;
+    gap: 8px;
+    margin-top: 10px;
+    flex-shrink: 0;
+}
+
+.custom-play-btn {
+    font-size: 17px;
+    padding: 10px 8px;
+    border-radius: 16px;
+}
+
+.custom-play-btn:disabled {
+    background: #bdbdbd;
+    border-color: #777;
+    color: #f5f5f5;
+    text-shadow: none;
+    box-shadow: 0 2px 0 #777;
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* ご意見・ご要望フォーム */

@@ -1,5 +1,5 @@
 /* ==========================================================
-   animals.js - テーマ別どうぶつ全52種の 物理形状 + クレヨン調グラフィック
+   animals.js - テーマ別どうぶつ全57種の 物理形状 + クレヨン調グラフィック
    座標はすべて「デザイン座標」(原点=キャラの見た目中心, y下向き, px)
    ========================================================== */
 (function () {
@@ -50,7 +50,7 @@
 
     const ROSTERS = {
         /* ======================================================
-           1. もり (forest) - 11種 (小: ant, mouse)
+           1. もり (forest) - 12種 (小: ant, mouse / 大: beaver)
            ====================================================== */
         forest: [
             /* クマ */
@@ -363,10 +363,54 @@
                     C.cheek(ctx, -8, 1, 1.8);
                 },
             }, BASE_PHYS),
+            /* ビーバー (大) */
+            Object.assign({
+                id: 'beaver', name: 'ビーバー', emoji: '🦫', big: true,
+                parts: [
+                    { t: 'rect', x: -4, y: 2, w: 50, h: 32 },
+                    { t: 'rect', x: -4, y: 19, w: 52, h: 10 },
+                    { t: 'circle', x: -24, y: -6, r: 16 },
+                    { t: 'circle', x: -30, y: -21, r: 5 },
+                    { t: 'circle', x: -16, y: -21, r: 5 },
+                    { t: 'rect', x: 31, y: 17, w: 28, h: 14 },
+                ],
+                draw(ctx, r) {
+                    const col = '#8d5524', dark = '#6e401a', belly = '#e8c7a3', tailCol = '#5a4236';
+                    // 平たい大きな尻尾
+                    C.shape(ctx, P.rrc(30, 17, 29, 13, 6), tailCol, { rand: r });
+                    for (let x = 22; x <= 40; x += 6) {
+                        C.stroke(ctx, P.line([[x, 12], [x + 4, 22]]), '#3e2c23', 1.2, { rand: r });
+                        C.stroke(ctx, P.line([[x + 4, 12], [x, 22]]), '#3e2c23', 1.2, { rand: r });
+                    }
+                    // 奥の足
+                    C.shape(ctx, P.rrc(11, 20, 16, 8, 3.5), dark, { rand: r });
+                    // 体とおなか
+                    C.shape(ctx, P.rrc(-4, 2, 50, 32, 15), col, { rand: r });
+                    C.fill(ctx, P.ellipse(-4, 8, 17, 9), belly, { rand: r });
+                    // 前足・手前の後ろ足
+                    C.shape(ctx, P.rrc(-20, 20, 15, 8, 3.5), col, { rand: r });
+                    C.shape(ctx, P.rrc(8, 20, 16, 8, 3.5), col, { rand: r });
+                    // 耳
+                    C.shape(ctx, P.circle(-30, -21, 5), col, { rand: r });
+                    C.shape(ctx, P.circle(-16, -21, 5), col, { rand: r });
+                    C.fill(ctx, P.circle(-30, -21, 2.5), belly, { hatch: false });
+                    C.fill(ctx, P.circle(-16, -21, 2.5), belly, { hatch: false });
+                    // 頭
+                    C.shape(ctx, P.circle(-24, -6, 16), col, { rand: r });
+                    // 口元と前歯2本
+                    C.fill(ctx, P.ellipse(-30, -1, 8, 6), '#d9b186', { rand: r });
+                    C.shape(ctx, P.rrc(-33, 5, 4, 5.5, 1), '#fffaf0', { rand: r, lineWidth: 1.3 });
+                    C.shape(ctx, P.rrc(-29, 5, 4, 5.5, 1), '#fffaf0', { rand: r, lineWidth: 1.3 });
+                    C.fill(ctx, P.ellipse(-33, -4, 3.2, 2.2), '#3a2618', { hatch: false });
+                    eye(ctx, -29, -11, 2.2);
+                    eye(ctx, -19, -11, 2.2);
+                    C.cheek(ctx, -20, -2, 3);
+                },
+            }, BASE_PHYS),
         ],
 
         /* ======================================================
-           2. うみ (sea) - 12種 (既存流用: turtle→ウミガメ, platypus / 小: shrimp)
+           2. うみ (sea) - 13種 (既存流用: turtle→ウミガメ, platypus / 小: shrimp / 大: seabream)
            ====================================================== */
         sea: [
             /* カニ */
@@ -673,10 +717,47 @@
                     C.cheek(ctx, -9, 3, 1.8);
                 },
             }, BASE_PHYS),
+            /* タイ (大) */
+            Object.assign({
+                id: 'seabream', name: 'タイ', emoji: '🐟', big: true,
+                parts: [
+                    { t: 'poly', pts: ellipsePts(-8, 1, 33, 21, 12) },
+                    { t: 'rect', x: -6, y: 20, w: 56, h: 10 },
+                    { t: 'rect', x: -5, y: -21, w: 34, h: 10 },
+                    { t: 'rect', x: 34, y: 1, w: 20, h: 30 },
+                ],
+                draw(ctx, r) {
+                    const col = '#ef626c', fin = '#e04e5a', belly = '#ffe8ec';
+                    // 尾びれ（二股・右側）
+                    C.shape(ctx, P.smooth([[21, 1], [42, -13], [36, 1], [42, 15], [21, 5]]), fin, { rand: r });
+                    // 背びれ（とげとげ山型）
+                    C.shape(ctx, P.poly([[-22, -15], [-16, -25], [-9, -20], [-2, -26], [5, -20], [12, -25], [16, -15]]), fin, { rand: r });
+                    // 下側の腹びれ・しりびれ（底面を平らに揃える）
+                    C.shape(ctx, P.rrc(-20, 20, 14, 9, 4), fin, { rand: r });
+                    C.shape(ctx, P.rrc(6, 20, 22, 9, 4), fin, { rand: r });
+                    // 本体
+                    C.shape(ctx, P.ellipse(-8, 1, 33, 21), col, { rand: r });
+                    C.fill(ctx, P.ellipse(-10, 11, 21, 8), belly, { rand: r });
+                    // 青い点模様（マダイらしさ）
+                    [[-10, -8], [-2, -10], [6, -7], [-5, -3], [4, -1], [11, -3]].forEach(([x, y]) =>
+                        C.fill(ctx, P.circle(x, y, 1.5), '#6ec6ff', { hatch: false }));
+                    // うろこ・えら線
+                    C.stroke(ctx, P.curve(-18, -10, -14, 1, -18, 12), '#9c2c38', 1.8, { rand: r });
+                    C.stroke(ctx, P.curve(-4, -5, -1, -2, -4, 1), '#c9404d', 1.3, { rand: r });
+                    C.stroke(ctx, P.curve(4, 2, 7, 5, 4, 8), '#c9404d', 1.3, { rand: r });
+                    // 胸びれ
+                    C.shape(ctx, P.ellipse(-8, 6, 7, 4.5, 0.25), '#ffa1a8', { rand: r, lineWidth: 1.5 });
+                    // 目・ほっぺ・にっこり口
+                    C.shape(ctx, P.circle(-27, -4, 4.5), '#fffaf0', { rand: r, lineWidth: 1.4 });
+                    eye(ctx, -28, -4, 2.3);
+                    smile(ctx, -35, 3, 2.5, r);
+                    C.cheek(ctx, -24, 3, 3);
+                },
+            }, BASE_PHYS),
         ],
 
         /* ======================================================
-           3. よる (night) - 8種 (全て新規 / 小: firefly)
+           3. よる (night) - 9種 (全て新規 / 小: firefly / 大: gecko)
            ====================================================== */
         night: [
             /* フクロウ */
@@ -895,10 +976,50 @@
                     C.fill(ctx, P.circle(-12, -1, 0.8), '#1a110c', { hatch: false });
                 },
             }, BASE_PHYS),
+            /* ヤモリ (大) */
+            Object.assign({
+                id: 'gecko', name: 'ヤモリ', emoji: '🦎', big: true,
+                parts: [
+                    { t: 'rect', x: -3, y: 3, w: 46, h: 24 },
+                    { t: 'rect', x: -4, y: 15, w: 56, h: 10 },
+                    { t: 'poly', pts: ellipsePts(-28, -8, 15, 13, 12) },
+                    { t: 'rect', x: 30, y: 11, w: 26, h: 18 },
+                ],
+                draw(ctx, r) {
+                    const col = '#c9e49b', belly = '#f2f7d4', spot = '#92bd6c';
+                    // ぷっくり尻尾（地面に沿わせて平らに）
+                    C.shape(ctx, P.smooth([[16, 1], [34, 4], [43, 13], [39, 19], [16, 17]]), col, { rand: r });
+                    // 奥の足
+                    C.shape(ctx, P.rrc(-18, 14, 12, 10, 4), spot, { rand: r });
+                    C.shape(ctx, P.rrc(12, 14, 12, 10, 4), spot, { rand: r });
+                    // 胴体とおなか
+                    C.shape(ctx, P.rrc(-3, 2, 46, 23, 11), col, { rand: r });
+                    C.fill(ctx, P.ellipse(-2, 10, 17, 5.5), belly, { rand: r });
+                    // 背中の斑点
+                    [[-8, -4], [2, -5], [11, -3], [27, 9]].forEach(([x, y], idx) =>
+                        C.fill(ctx, P.circle(x, y, idx === 3 ? 2.5 : 3.2), spot, { hatch: false }));
+                    // 頭
+                    C.shape(ctx, P.ellipse(-28, -8, 15, 13), col, { rand: r });
+                    // 手前の前足・後ろ足 + 丸い吸盤指
+                    C.shape(ctx, P.rrc(-22, 14, 12, 11, 4), col, { rand: r });
+                    C.shape(ctx, P.rrc(8, 14, 12, 11, 4), col, { rand: r });
+                    [-26, -22, -18, 4, 8, 12].forEach((tx) =>
+                        C.shape(ctx, P.circle(tx, 19, 2.3), belly, { rand: r, lineWidth: 1.2 }));
+                    // 大きな夜行性の目
+                    C.shape(ctx, P.circle(-33, -10, 4.8), '#fff59d', { rand: r, lineWidth: 1.4 });
+                    C.shape(ctx, P.circle(-21, -10, 4.8), '#fff59d', { rand: r, lineWidth: 1.4 });
+                    C.fill(ctx, P.ellipse(-33, -10, 1.8, 3.2), '#1a110c', { hatch: false });
+                    C.fill(ctx, P.ellipse(-21, -10, 1.8, 3.2), '#1a110c', { hatch: false });
+                    C.fill(ctx, P.circle(-34, -11.5, 1), '#fff', { hatch: false });
+                    C.fill(ctx, P.circle(-22, -11.5, 1), '#fff', { hatch: false });
+                    smile(ctx, -31, -2, 3, r);
+                    C.cheek(ctx, -23, -3, 2.8);
+                },
+            }, BASE_PHYS),
         ],
 
         /* ======================================================
-           4. ゆき (snow) - 10種 (既存流用: penguin / 小: ermine)
+           4. ゆき (snow) - 11種 (既存流用: penguin / 小: ermine / 大: sealion)
            ====================================================== */
         snow: [
             /* ペンギン (既存流用) */
@@ -1149,10 +1270,46 @@
                     C.cheek(ctx, -8, -1, 1.8);
                 },
             }, BASE_PHYS),
+            /* トド (大) */
+            Object.assign({
+                id: 'sealion', name: 'トド', emoji: '🦭', big: true,
+                parts: [
+                    { t: 'rect', x: -2, y: 5, w: 58, h: 32 },
+                    { t: 'rect', x: -4, y: 21, w: 66, h: 12 },
+                    { t: 'rect', x: -22, y: -9, w: 24, h: 24 },
+                    { t: 'circle', x: -26, y: -22, r: 13 },
+                    { t: 'rect', x: -39, y: -19, w: 12, h: 10 },
+                    { t: 'rect', x: 34, y: 18, w: 18, h: 18 },
+                ],
+                draw(ctx, r) {
+                    const col = '#b57c4a', dark = '#8c5a32', belly = '#deb482';
+                    // 後ろヒレ
+                    C.shape(ctx, P.smooth([[25, 14], [43, 10], [41, 19], [43, 26], [25, 25]]), dark, { rand: r });
+                    // がっしりした胴体と太い首
+                    C.shape(ctx, P.rrc(-2, 5, 58, 32, 15), col, { rand: r });
+                    C.shape(ctx, P.rrc(-22, -9, 25, 26, 11), col, { rand: r });
+                    C.fill(ctx, P.ellipse(-10, 12, 20, 9), belly, { rand: r });
+                    // 大きな前ヒレ（左右で底面をしっかり支える）
+                    C.shape(ctx, P.rrc(-25, 21, 20, 10, 4), dark, { rand: r });
+                    C.shape(ctx, P.rrc(-8, 21, 22, 10, 4), col, { rand: r });
+                    // 頭・マズル・小さな外耳
+                    C.shape(ctx, P.circle(-26, -22, 13), col, { rand: r });
+                    C.shape(ctx, P.ellipse(-37, -18, 7.5, 5.5), belly, { rand: r });
+                    C.shape(ctx, P.ellipse(-16, -23, 2.5, 4, 0.3), dark, { rand: r, lineWidth: 1.4 });
+                    C.fill(ctx, P.circle(-42, -20, 2.4), '#3a2618', { hatch: false });
+                    // ひげ
+                    C.stroke(ctx, P.line([[-39, -17], [-46, -18]]), INK, 1.2, { rand: r });
+                    C.stroke(ctx, P.line([[-39, -15], [-46, -14]]), INK, 1.2, { rand: r });
+                    eye(ctx, -30, -25, 2.1);
+                    eye(ctx, -21, -25, 2.1);
+                    smile(ctx, -35, -15, 2.5, r);
+                    C.cheek(ctx, -25, -17, 2.8);
+                },
+            }, BASE_PHYS),
         ],
 
         /* ======================================================
-           5. ジャングル (jungle) - 11種 (流用: elephant, lion, giraffe, shoebill / 小: chameleon)
+           5. ジャングル (jungle) - 12種 (流用: elephant, lion, giraffe, shoebill / 小: chameleon / 大: gorilla)
            ====================================================== */
         jungle: [
             /* サル */
@@ -1467,6 +1624,47 @@
                     C.shape(ctx, P.circle(-12, -4, 3), '#fffaf0', { rand: r, lineWidth: 1.4 });
                     eye(ctx, -12, -4, 1.5);
                     C.cheek(ctx, -8, 1, 1.8);
+                },
+            }, BASE_PHYS),
+            /* ゴリラ (大) */
+            Object.assign({
+                id: 'gorilla', name: 'ゴリラ', emoji: '🦍', big: true,
+                parts: [
+                    { t: 'rect', x: 4, y: 2, w: 58, h: 36 },
+                    { t: 'rect', x: -22, y: 15, w: 20, h: 28 },
+                    { t: 'rect', x: 24, y: 20, w: 20, h: 18 },
+                    { t: 'rect', x: 1, y: 25, w: 66, h: 8 },
+                    { t: 'circle', x: -27, y: -15, r: 16 },
+                    { t: 'circle', x: -25, y: -27, r: 8 },
+                    { t: 'circle', x: 32, y: 9, r: 11 },
+                ],
+                draw(ctx, r) {
+                    const col = '#464a54', dark = '#2f333b', silver = '#b8c2cf', face = '#747985';
+                    // 奥の前腕・後ろ足
+                    C.shape(ctx, P.rrc(-16, 15, 16, 26, 7), dark, { rand: r });
+                    C.shape(ctx, P.rrc(24, 19, 18, 18, 6), dark, { rand: r });
+                    // がっしりした体 + シルバーバックの背中
+                    C.shape(ctx, P.rrc(4, 2, 58, 36, 16), col, { rand: r });
+                    C.fill(ctx, P.ellipse(10, -7, 21, 8, 0.12), silver, { rand: r });
+                    // 手前の前腕（ナックルウォーク）・後ろ足
+                    C.shape(ctx, P.rrc(-24, 15, 18, 27, 7), col, { rand: r });
+                    C.shape(ctx, P.rrc(19, 20, 18, 17, 6), col, { rand: r });
+                    C.fill(ctx, P.rrc(-24, 24, 16, 6, 3), face, { rand: r });
+                    C.fill(ctx, P.rrc(19, 24, 16, 6, 3), face, { rand: r });
+                    // 頭ととさか風の丸い頭頂・小さな耳
+                    C.shape(ctx, P.circle(-25, -26, 8), col, { rand: r });
+                    C.shape(ctx, P.circle(-27, -15, 16), col, { rand: r });
+                    C.shape(ctx, P.circle(-13, -15, 4.5), face, { rand: r, lineWidth: 1.5 });
+                    // 顔・鼻の穴・白目付きの目
+                    C.fill(ctx, P.ellipse(-30, -11, 11, 10), face, { rand: r });
+                    C.fill(ctx, P.circle(-35, -16, 3), '#fffaf0', { hatch: false });
+                    C.fill(ctx, P.circle(-25, -16, 3), '#fffaf0', { hatch: false });
+                    eye(ctx, -35, -16, 1.8);
+                    eye(ctx, -25, -16, 1.8);
+                    C.fill(ctx, P.circle(-33, -10, 1.4), '#1f2229', { hatch: false });
+                    C.fill(ctx, P.circle(-28, -10, 1.4), '#1f2229', { hatch: false });
+                    smile(ctx, -30, -5, 3.5, r);
+                    C.cheek(ctx, -22, -9, 2.8);
                 },
             }, BASE_PHYS),
         ],

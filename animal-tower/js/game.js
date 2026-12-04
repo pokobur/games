@@ -23,6 +23,15 @@
     const HOLD_DELAY = 280;       // 長押し判定 (ms)
     const FALL_LINE = BASE.top + 12;          // これより下に重心が落ちたら落下
     const CLEAR_BONUS = 1000;
+    const CUSTOM_MIN = 7;
+    const CUSTOM_MAX = 20;
+    const THEME_GROUPS = [
+        { key: 'forest', label: '🌳 もり' },
+        { key: 'sea', label: '🌊 うみ' },
+        { key: 'night', label: '🌙 よる' },
+        { key: 'snow', label: '❄️ ゆき' },
+        { key: 'jungle', label: '🦜 ジャングル' },
+    ];
 
     /* ---------- DOM ---------- */
     const $ = (id) => document.getElementById(id);
@@ -34,7 +43,11 @@
         btnLeft: $('btn-rot-left'), btnRight: $('btn-rot-right'),
         title: $('screen-title'), theme: $('screen-theme'), result: $('screen-result'), ranking: $('screen-ranking'),
         rules: $('screen-rules'), settings: $('screen-settings'), news: $('screen-news'),
+        custom: $('screen-custom'),
         themeCardList: $('theme-card-list'), btnThemeBack: $('btn-theme-back'),
+        customPresetGroup: $('custom-preset-group'), customBgGroup: $('custom-bg-group'),
+        customCounter: $('custom-counter'), customRoster: $('custom-roster'),
+        btnCustomBack: $('btn-custom-back'), btnCustomPlay: $('btn-custom-play'),
         btnRulesOpen: $('btn-rules-open'), btnRulesClose: $('btn-rules-close'), btnRulesOk: $('btn-rules-ok'),
         btnSettingsOpen: $('btn-settings-open'), btnSettingsClose: $('btn-settings-close'),
         btnNewsOpen: $('btn-news-open'), btnNewsClose: $('btn-news-close'),
@@ -85,6 +98,9 @@
     let bgTheme = 'forest';
     let rosterTheme = 'forest';
     let rankingSize = BASE.w;
+    let playMode = 'theme';
+    let customDefs = [];
+    let customState = null;
 
     /* ==========================================================
        初期化
@@ -118,6 +134,8 @@
             });
         }
         refreshNewsBadge();
+        customState = Storage.getCustomSets();
+        buildCustomRoster();
 
         engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
         engine.gravity.y = 0.95;
@@ -178,6 +196,7 @@
         document.body.classList.remove('in-title');
         hide(ui.title);
         if (ui.theme) hide(ui.theme);
+        if (ui.custom) hide(ui.custom);
         hide(ui.result);
         hide(ui.ranking);
         hide(ui.rules);
@@ -197,15 +216,30 @@
         hide(ui.rules);
         hide(ui.settings);
         if (ui.news) hide(ui.news);
+        if (ui.custom) hide(ui.custom);
         if (ui.theme) show(ui.theme);
         setLocked(true);
     }
 
     function startWithTheme(theme) {
+        playMode = 'theme';
+        customDefs = [];
         bgTheme = theme;
         Storage.setBgTheme(theme);
         BG.build(W, H, k, BASE, bgTheme);
         rosterTheme = theme;
+        startGame();
+    }
+
+    function startWithCustom(set) {
+        const defs = resolveCustomDefs(set && set.ids);
+        if (defs.length < CUSTOM_MIN) return;
+        playMode = 'custom';
+        customDefs = defs;
+        bgTheme = set.bg || 'forest';
+        Storage.setBgTheme(bgTheme);
+        BG.build(W, H, k, BASE, bgTheme);
+        rosterTheme = bgTheme;
         startGame();
     }
 
@@ -215,6 +249,7 @@
         document.body.classList.add('in-title');
         resetWorld();
         if (ui.theme) hide(ui.theme);
+        if (ui.custom) hide(ui.custom);
         hide(ui.result);
         hide(ui.ranking);
         hide(ui.rules);
@@ -228,11 +263,26 @@
     /* ==========================================================
        動物の生成・落下・設置
        ========================================================== */
+    function pickWeighted(list) {
+        let total = 0;
+        for (let i = 0; i < list.length; i++) {
+            total += list[i].big ? 0.5 : 1;
+        }
+        let r = Math.random() * total;
+        for (let i = 0; i < list.length; i++) {
+            r -= list[i].big ? 0.5 : 1;
+            if (r < 0) return list[i];
+        }
+        return list[list.length - 1];
+    }
+
     function pickDef() {
-        const list = Animals.byTheme(rosterTheme);
+        const list = (playMode === 'custom' && customDefs.length > 0)
+            ? customDefs
+            : Animals.byTheme(rosterTheme);
         let d;
         do {
-            d = list[Math.floor(Math.random() * list.length)];
+            d = pickWeighted(list);
         } while (d.id === lastDefId && list.length > 1);
         lastDefId = d.id;
         return d;
@@ -586,6 +636,102 @@
     }
 
     /* ==========================================================
+       キャラカスタム編集画面
+       ========================================================== */
+    function resolveCustomDefs(ids) {
+        if (!Array.isArray(ids)) return [];
+        const byId = new Map(Animals.list.map((d) => [d.id, d]));
+        const out = [];
+        const seen = new Set();
+        for (const id of ids) {
+            if (!seen.has(id) && byId.has(id)) {
+                seen.add(id);
+                out.push(byId.get(id));
+            }
+        }
+        return out;
+    }
+
+    function buildCustomRoster() {
+        if (!ui.customRoster) return;
+        ui.customRoster.innerHTML = '';
+        THEME_GROUPS.forEach((g) => {
+            const hdr = document.createElement('div');
+            hdr.className = 'custom-group-header';
+            hdr.textContent = g.label;
+            ui.customRoster.appendChild(hdr);
+
+            const grid = document.createElement('div');
+            grid.className = 'custom-grid';
+            Animals.byTheme(g.key).forEach((def) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'custom-char-btn';
+                btn.dataset.id = def.id;
+                const em = document.createElement('span');
+                em.className = 'custom-char-emoji';
+                em.textContent = def.emoji;
+                const nm = document.createElement('span');
+                nm.className = 'custom-char-name';
+                nm.textContent = def.name;
+                btn.append(em, nm);
+                grid.appendChild(btn);
+            });
+            ui.customRoster.appendChild(grid);
+        });
+    }
+
+    function refreshCustomUI() {
+        if (!customState) customState = Storage.getCustomSets();
+        const activeIdx = customState.active;
+        const set = customState.sets[activeIdx] || { ids: [], bg: 'forest' };
+        const validSet = new Set(resolveCustomDefs(set.ids).map((d) => d.id));
+        const n = validSet.size;
+
+        if (ui.customPresetGroup) {
+            ui.customPresetGroup.querySelectorAll('.toggle-btn').forEach((btn) => {
+                btn.classList.toggle('active', Number(btn.dataset.preset) === activeIdx);
+            });
+        }
+        if (ui.customBgGroup) {
+            ui.customBgGroup.querySelectorAll('.toggle-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.bg === set.bg);
+            });
+        }
+        if (ui.customRoster) {
+            ui.customRoster.querySelectorAll('.custom-char-btn').forEach((btn) => {
+                btn.classList.toggle('selected', validSet.has(btn.dataset.id));
+            });
+        }
+        if (ui.customCounter) {
+            ui.customCounter.textContent = n >= CUSTOM_MIN
+                ? `${n}ひき えらんでるよ（あそべるよ！ ${CUSTOM_MAX}ひきまで）`
+                : `${n}ひき えらんでるよ（${CUSTOM_MIN}ひきから あそべるよ）`;
+            ui.customCounter.classList.toggle('ready', n >= CUSTOM_MIN);
+        }
+        if (ui.btnCustomPlay) {
+            ui.btnCustomPlay.disabled = n < CUSTOM_MIN;
+        }
+    }
+
+    function openCustomEditor() {
+        Sound.unlock();
+        Sound.click();
+        customState = Storage.getCustomSets();
+        document.body.classList.add('in-title');
+        hide(ui.title);
+        if (ui.theme) hide(ui.theme);
+        hide(ui.result);
+        hide(ui.ranking);
+        hide(ui.rules);
+        hide(ui.settings);
+        if (ui.news) hide(ui.news);
+        refreshCustomUI();
+        if (ui.custom) show(ui.custom);
+        setLocked(true);
+    }
+
+    /* ==========================================================
        入力
        ========================================================== */
     function toLogicalX(e) {
@@ -655,12 +801,69 @@
             ui.themeCardList.addEventListener('click', (e) => {
                 const card = e.target.closest('.theme-card');
                 if (!card) return;
+                if (card.dataset.mode === 'custom') {
+                    openCustomEditor();
+                    return;
+                }
                 const theme = card.dataset.theme;
                 if (!theme) return;
                 startWithTheme(theme);
             });
         }
         if (ui.btnThemeBack) ui.btnThemeBack.addEventListener('click', goToTitle);
+        if (ui.customPresetGroup) {
+            ui.customPresetGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-btn');
+                if (!btn) return;
+                const idx = Number(btn.dataset.preset);
+                if (![0, 1, 2].includes(idx)) return;
+                Sound.click();
+                if (!customState) customState = Storage.getCustomSets();
+                customState.active = idx;
+                Storage.setCustomSets(customState);
+                refreshCustomUI();
+            });
+        }
+        if (ui.customBgGroup) {
+            ui.customBgGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-btn');
+                if (!btn || !btn.dataset.bg) return;
+                Sound.click();
+                if (!customState) customState = Storage.getCustomSets();
+                customState.sets[customState.active].bg = btn.dataset.bg;
+                Storage.setCustomSets(customState);
+                refreshCustomUI();
+            });
+        }
+        if (ui.customRoster) {
+            ui.customRoster.addEventListener('click', (e) => {
+                const btn = e.target.closest('.custom-char-btn');
+                if (!btn || !btn.dataset.id) return;
+                if (!customState) customState = Storage.getCustomSets();
+                const set = customState.sets[customState.active];
+                const id = btn.dataset.id;
+                const idx = set.ids.indexOf(id);
+                if (idx >= 0) {
+                    set.ids.splice(idx, 1);
+                } else {
+                    if (set.ids.length >= CUSTOM_MAX) {
+                        toast('20ひきまで だよ');
+                        return;
+                    }
+                    set.ids.push(id);
+                }
+                Sound.click();
+                Storage.setCustomSets(customState);
+                refreshCustomUI();
+            });
+        }
+        if (ui.btnCustomBack) ui.btnCustomBack.addEventListener('click', openThemeSelect);
+        if (ui.btnCustomPlay) {
+            ui.btnCustomPlay.addEventListener('click', () => {
+                if (!customState) customState = Storage.getCustomSets();
+                startWithCustom(customState.sets[customState.active]);
+            });
+        }
         if (ui.btnContinue) ui.btnContinue.addEventListener('click', triggerContinueRewardAd);
         ui.btnHome.addEventListener('click', goToTitle);
 
@@ -685,6 +888,8 @@
         const openSettings = () => {
             Sound.click();
             refreshNewsBadge();
+        customState = Storage.getCustomSets();
+        buildCustomRoster();
             show(ui.settings);
         };
         ui.btnSettingsOpen.addEventListener('click', openSettings);
@@ -705,6 +910,8 @@
                 const latest = getLatestNewsDate();
                 if (latest) Storage.setNewsSeen(latest);
                 refreshNewsBadge();
+        customState = Storage.getCustomSets();
+        buildCustomRoster();
                 show(ui.news);
             });
         }

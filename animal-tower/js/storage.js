@@ -16,14 +16,38 @@
         baseSize: 'animalTower.baseSize.v1',
         bgTheme: 'animalTower.bgTheme.v1',
         newsSeen: 'animalTower.newsSeen.v1',
+        customSets: 'animalTower.customSets.v1',
     };
     const MAX_RANK = 10;
     const VALID_THEMES = ['forest', 'sea', 'night', 'snow', 'jungle'];
     const VALID_BASE_SIZES = [190, 230, 270];
+    const CUSTOM_SET_COUNT = 3;
+    const CUSTOM_MAX_IDS = 20;
 
     function normalizeBaseSize(s) {
         const n = Number(s);
         return VALID_BASE_SIZES.includes(n) ? n : 230;
+    }
+
+    function normalizeCustomSets(raw) {
+        const baseSets = [];
+        const srcSets = raw && Array.isArray(raw.sets) ? raw.sets : [];
+        for (let i = 0; i < CUSTOM_SET_COUNT; i++) {
+            const s = srcSets[i] && typeof srcSets[i] === 'object' ? srcSets[i] : {};
+            const rawIds = Array.isArray(s.ids) ? s.ids : [];
+            const ids = [];
+            for (const id of rawIds) {
+                if (typeof id === 'string' && id && !ids.includes(id)) {
+                    ids.push(id);
+                    if (ids.length >= CUSTOM_MAX_IDS) break;
+                }
+            }
+            const bg = VALID_THEMES.includes(s.bg) ? s.bg : 'forest';
+            baseSets.push({ ids, bg });
+        }
+        const act = Number(raw && raw.active);
+        const active = [0, 1, 2].includes(act) ? act : 0;
+        return { active, sets: baseSets };
     }
 
     /**
@@ -189,6 +213,14 @@
 
         setNewsSeen(date) {
             if (typeof date === 'string' && date) write(KEY.newsSeen, date);
+        },
+
+        getCustomSets() {
+            return normalizeCustomSets(read(KEY.customSets, null));
+        },
+
+        setCustomSets(data) {
+            write(KEY.customSets, normalizeCustomSets(data));
         },
     };
 

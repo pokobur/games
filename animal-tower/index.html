@@ -92,6 +92,12 @@
                 <div class="panel theme-panel">
                     <h2 class="modal-title">テーマを えらんでね</h2>
                     <div class="theme-list" id="theme-card-list">
+                        <button type="button" class="theme-card theme-custom" data-mode="custom" id="btn-custom-open">
+                            <span class="theme-band"></span>
+                            <span class="theme-emoji">🎨</span>
+                            <span class="theme-name">キャラカスタム</span>
+                            <span class="theme-chars">✨🐾</span>
+                        </button>
                         <button type="button" class="theme-card theme-forest" data-theme="forest">
                             <span class="theme-band"></span>
                             <span class="theme-emoji">🌳</span>
@@ -124,6 +130,34 @@
                         </button>
                     </div>
                     <button type="button" id="btn-theme-back" class="sub-btn theme-back-btn">もどる</button>
+                </div>
+            </section>
+
+            <!-- キャラカスタム編集画面 -->
+            <section id="screen-custom" class="overlay">
+                <div class="panel custom-panel">
+                    <h2 class="modal-title custom-title">🎨 キャラカスタム</h2>
+                    <div class="btn-toggle-group custom-preset-group" id="custom-preset-group">
+                        <button type="button" class="toggle-btn" data-preset="0">セット1</button>
+                        <button type="button" class="toggle-btn" data-preset="1">セット2</button>
+                        <button type="button" class="toggle-btn" data-preset="2">セット3</button>
+                    </div>
+                    <div class="custom-bg-row">
+                        <span class="custom-sub-label">はいけい</span>
+                        <div class="custom-bg-group" id="custom-bg-group">
+                            <button type="button" class="toggle-btn" data-bg="forest">🌳もり</button>
+                            <button type="button" class="toggle-btn" data-bg="sea">🌊うみ</button>
+                            <button type="button" class="toggle-btn" data-bg="night">🌙よる</button>
+                            <button type="button" class="toggle-btn" data-bg="snow">❄️ゆき</button>
+                            <button type="button" class="toggle-btn" data-bg="jungle">🦜ジャングル</button>
+                        </div>
+                    </div>
+                    <p class="custom-counter" id="custom-counter">0ひき えらんでるよ（7ひきから あそべるよ）</p>
+                    <div class="custom-roster-scroll" id="custom-roster"></div>
+                    <div class="custom-actions">
+                        <button type="button" id="btn-custom-back" class="sub-btn">もどる</button>
+                        <button type="button" id="btn-custom-play" class="big-btn custom-play-btn" disabled>これであそぶ</button>
+                    </div>
                 </div>
             </section>
 

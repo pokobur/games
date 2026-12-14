@@ -512,6 +512,11 @@
     function triggerContinueRewardAd() {
         Sound.click();
 
+        if (window.TowerPlatform && window.TowerPlatform.isTWA()) {
+            reviveGame();
+            return;
+        }
+
         if (typeof adBreak !== 'function') {
             console.log('[AdSense] adBreak API is not available. Reviving player directly.');
             reviveGame();

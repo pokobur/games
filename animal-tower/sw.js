@@ -1,17 +1,19 @@
 /* ==========================================================
    sw.js - ぐらぐら どうぶつタワー Service Worker (PWA)
    ========================================================== */
-const CACHE_NAME = 'animal-tower-v9.2.1';
+const CACHE_NAME = 'animal-tower-v9.3.0';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
+    './privacy.html',
     './manifest.json',
     './style.css',
     './favicon.png',
     './icon-192.png',
     './icon-512.png',
     './apple-touch-icon.png',
+    './js/platform.js',
     './js/matter.min.js',
     './js/crayon.js',
     './js/animals.js',

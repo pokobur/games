@@ -23,6 +23,9 @@ if [ -d ".well-known" ]; then
 fi
 touch _site/.nojekyll
 cp index.html _site/
+if [ -f "ads.txt" ]; then
+  cp ads.txt _site/
+fi
 echo "game.plyo.blog" > _site/CNAME
 
 echo "🚢 戦艦スタディ (battleship-study) をビルド中..."

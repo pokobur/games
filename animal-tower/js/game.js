@@ -101,6 +101,7 @@
     let playMode = 'theme';
     let customDefs = [];
     let customState = null;
+    let rewardAdPending = false;
 
     /* ==========================================================
        初期化
@@ -190,6 +191,7 @@
     function startGame() {
         Sound.unlock();
         Sound.click();
+        rewardAdPending = false;
         rosterTheme = bgTheme;
         lastDefId = null;
         resetWorld();
@@ -245,6 +247,7 @@
 
     function goToTitle() {
         Sound.click();
+        rewardAdPending = false;
         state = 'title';
         document.body.classList.add('in-title');
         resetWorld();
@@ -523,34 +526,75 @@
             return;
         }
 
+        if (rewardAdPending) return;
+        rewardAdPending = true;
+
         const prevSoundEnabled = Sound.isEnabled();
-        let rewardGranted = false;
+        let settled = false;
+        let adStarted = false;
+        let fallbackTimer = null;
+
+        const clearFallback = () => {
+            if (fallbackTimer !== null) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+        };
+
+        const markAdStarted = () => {
+            adStarted = true;
+            clearFallback();
+        };
+
+        const settle = (outcome) => {
+            if (settled) return;
+            settled = true;
+            rewardAdPending = false;
+            clearFallback();
+            Sound.setEnabled(prevSoundEnabled);
+            if (outcome === 'viewed' || outcome === 'rescue') {
+                reviveGame();
+            } else if (outcome === 'dismissed') {
+                toast('さいごまで みると ふっかつ できるよ');
+            }
+        };
+
+        fallbackTimer = setTimeout(() => {
+            if (!adStarted && !settled) {
+                console.log('[AdSense] Timed out waiting for ad start (4s). Reviving player.');
+                settle('rescue');
+            }
+        }, 4000);
 
         adBreak({
             type: 'reward',
             name: 'continue_revive',
             beforeAd: () => {
+                if (settled) return;
+                markAdStarted();
                 Sound.setEnabled(false);
             },
             beforeReward: (showAdFn) => {
+                if (settled) return;
+                markAdStarted();
                 showAdFn();
             },
             adViewed: () => {
                 console.log('[AdSense] Rewarded ad completed. Reviving!');
-                rewardGranted = true;
-                reviveGame();
+                settle('viewed');
             },
             adDismissed: () => {
                 console.log('[AdSense] Rewarded ad dismissed before completion.');
-                toast('さいごまで みると ふっかつ できるよ');
+                settle('dismissed');
             },
             adBreakDone: (placementInfo) => {
                 console.log('[AdSense] adBreakDone:', placementInfo);
-                Sound.setEnabled(prevSoundEnabled);
-                // 広告がスキップされず、在庫切れやエラー・未配信等の場合は救済復活
-                if (!rewardGranted && placementInfo && placementInfo.breakStatus !== 'dismissed') {
-                    console.log('[AdSense] Ad unavailable or completed (' + placementInfo.breakStatus + '). Reviving player.');
-                    reviveGame();
+                if (settled) return;
+                if (placementInfo && placementInfo.breakStatus === 'dismissed') {
+                    settle('dismissed');
+                } else {
+                    console.log('[AdSense] Ad unavailable or completed (' + (placementInfo && placementInfo.breakStatus) + '). Reviving player.');
+                    settle('rescue');
                 }
             }
         });

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#181e4a">
+<meta name="description" content="ブロックを つなげて ドカーン！れつを そろえて ばくはつさせる、こどもむけ ブロックパズル。">
+<meta property="og:title" content="ブロックエクスプロージョン">
+<meta property="og:description" content="ブロックを つなげて ドカーン！れつを そろえて ばくはつさせる、こどもむけ ブロックパズル。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>ブロックエクスプロージョン</title>
+<link rel="stylesheet" href="style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3224284690141567"
+     crossorigin="anonymous" data-tag-for-child-directed-treatment="1"></script>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <h1 class="title">ブロックエクスプロージョン</h1>
+    <div class="topbar-buttons">
+      <button id="homeBtn" class="icon-btn" type="button">タイトル</button>
+      <button id="rankingBtn" class="icon-btn" type="button">ランキング</button>
+      <button id="settingsBtn" class="icon-btn" type="button">せってい</button>
+    </div>
+  </header>
+
+  <section class="scoreboard" aria-label="スコア">
+    <div class="score-box">
+      <span class="score-label">スコア</span>
+      <span id="score" class="score-value">0</span>
+    </div>
+    <div id="combo" class="combo" aria-live="polite"></div>
+    <div class="score-box">
+      <span class="score-label">ベスト</span>
+      <span id="best" class="score-value">0</span>
+    </div>
+  </section>
+
+  <section class="board-wrap">
+    <div id="board" class="board" aria-label="8×8の ばんめん"></div>
+    <div id="scorePopup" class="score-popup" aria-hidden="true"></div>
+    <div id="gameOver" class="game-over" hidden>
+      <div class="game-over-card">
+        <p class="game-over-title">ゲームオーバー</p>
+        <p class="game-over-score">スコア <span id="finalScore">0</span></p>
+        <p id="newRecord" class="new-record" hidden>ベストスコア こうしん！</p>
+        <div id="rankEntry" class="rank-entry" hidden>
+          <p class="rank-entry-label">ランキングに とうろくする？</p>
+          <div class="rank-entry-row">
+            <input id="rankName" class="text-input" type="text" maxlength="12"
+                   placeholder="なまえ" autocomplete="off">
+            <button id="rankSubmitBtn" class="small-btn" type="button">とうろく</button>
+          </div>
+        </div>
+        <p id="rankResult" class="rank-result" hidden></p>
+        <button id="againBtn" class="again-btn" type="button">もういちど</button>
+        <button id="toTitleBtn" class="text-btn" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tray" class="tray" aria-label="おく ブロック"></section>
+
+  <p class="howto">ブロックを ドラッグして ばんめんに おこう。たてか よこの れつが そろうと きえるよ。</p>
+
+  <!-- バナー広告（ゲームの下） -->
+  <div class="ad-banner">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3224284690141567"
+         data-ad-slot="3900231761"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</main>
+
+<!-- タイトルがめん -->
+<div id="titleScreen" class="title-screen">
+  <div class="planet" aria-hidden="true"><span class="planet-ring"></span></div>
+  <div class="title-blocks" aria-hidden="true">
+    <span style="--c:#ff5d5d;left:6%;animation-delay:0s"></span>
+    <span style="--c:#ffd93d;left:18%;animation-delay:1.2s"></span>
+    <span style="--c:#5ecb5e;left:82%;animation-delay:0.6s"></span>
+    <span style="--c:#4d96ff;left:70%;animation-delay:1.8s"></span>
+    <span style="--c:#f15bb5;left:44%;animation-delay:2.4s"></span>
+    <span style="--c:#ff9f2e;left:58%;animation-delay:0.9s"></span>
+    <span style="--c:#9b5de5;left:30%;animation-delay:3s"></span>
+    <span style="--c:#3ec6c6;left:92%;animation-delay:2.1s"></span>
+  </div>
+  <div class="title-card">
+    <p class="title-kicker">ブロックを つなげて ドカーン！</p>
+    <h2 class="logo">ブロック<br>エクスプロージョン</h2>
+    <p class="title-best">ベストスコア <span id="titleBest">0</span></p>
+    <button id="startBtn" class="start-btn" type="button">スタート</button>
+    <button id="newGameBtn" class="text-btn light" type="button" hidden>あたらしく はじめる</button>
+    <div class="title-menu">
+      <button id="titleRankingBtn" class="menu-btn" type="button">🏆 ランキング</button>
+      <button id="titleRulesBtn" class="menu-btn" type="button">📖 ルール</button>
+      <button id="titleSettingsBtn" class="menu-btn" type="button">⚙️ せってい</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル（せってい・ランキング・おしらせ・ルール） -->
+<div id="modalOverlay" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle" class="modal-title">せってい</h3>
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="とじる">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <section id="panelSettings" class="panel">
+        <div class="setting-row">
+          <span class="setting-label">おと</span>
+          <button id="soundToggle" class="toggle-btn" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">しんどう（ぶるぶる）</span>
+          <button id="vibrationToggle" class="toggle-btn" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">えんしゅつの つよさ</span>
+          <div class="segmented" id="effectsSegmented">
+            <button type="button" data-effects="flashy">はで</button>
+            <button type="button" data-effects="normal">ふつう</button>
+            <button type="button" data-effects="calm">ひかえめ</button>
+          </div>
+        </div>
+        <div class="setting-links">
+          <button id="noticesBtn" class="link-btn" type="button">📢 おしらせ<span id="noticeBadge2" class="badge" hidden>NEW</span></button>
+          <button id="restartBtn" class="link-btn" type="button">↻ あたらしく はじめる</button>
+          <button id="resetDataBtn" class="link-btn danger" type="button">🗑 データを けす</button>
+        </div>
+
+        <div class="settings-feedback">
+          <h4 class="settings-feedback-title">✉️ ごいけん・ごようぼう</h4>
+          <p class="note">かんそう・ようぼう・ふぐあいの ほうこくを おくれるよ。へんしんは できないけど、ぜんぶ よんで かいぜんに つかうね。</p>
+          <label class="form-label">しゅるい
+            <select id="feedbackType" class="text-input">
+              <option value="ごいけん・かんそう">ごいけん・かんそう</option>
+              <option value="ごようぼう">ごようぼう</option>
+              <option value="ふぐあいの ほうこく">ふぐあいの ほうこく</option>
+            </select>
+          </label>
+          <label class="form-label">なまえ（かかなくても OK）
+            <input id="feedbackName" class="text-input" type="text" maxlength="30" autocomplete="off">
+          </label>
+          <label class="form-label">ないよう
+            <textarea id="feedbackMessage" class="text-input" rows="5" maxlength="2000"
+                      placeholder="ここに かいてね"></textarea>
+          </label>
+          <button id="feedbackSubmitBtn" class="start-btn small" type="button">おくる</button>
+          <p id="feedbackStatus" class="feedback-status" aria-live="polite"></p>
+        </div>
+
+        <p class="version">ブロックエクスプロージョン <span id="versionLabel"></span></p>
+      </section>
+
+      <section id="panelRanking" class="panel" hidden>
+        <ol id="rankingList" class="ranking-list"></ol>
+        <p id="rankingEmpty" class="empty-note" hidden>まだ きろくが ないよ。あそんで とうろくしてみよう！</p>
+        <p class="note">ランキングは にちようびの 0じに ぜんぶ きえるよ。</p>
+      </section>
+
+      <section id="panelNotices" class="panel" hidden>
+        <div id="noticesList"></div>
+      </section>
+
+      <section id="panelHowto" class="panel" hidden>
+        <ul class="howto-list">
+          <li>したの 3つの ブロックを、ばんめんに ドラッグして おこう。</li>
+          <li>たてか よこの れつが 8マス そろうと、その れつが ばくはつして きえるよ💥</li>
+          <li>おける ばしょは あお、おけない ばしょは あか。きえる れつは しろく ひかるよ。</li>
+          <li>れつが きえるのが つづくと コンボ！スコアが ふえて、ながれぼしが ながれるよ🌠</li>
+          <li>3つ ぜんぶ つかいきると、あたらしい ブロックが 3つ くるよ。</li>
+          <li>どれも おけなくなったら ゲームオーバー。スコアを ランキングに とうろくできるよ。</li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

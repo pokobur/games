@@ -1,0 +1,16 @@
+{
+  "name": "ブロックエクスプロージョン",
+  "short_name": "ブロックエクスプロージョン",
+  "description": "ブロックを つなげて ドカーン！れつを そろえて ばくはつさせる、こどもむけ ブロックパズル。",
+  "lang": "ja",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#181e4a",
+  "theme_color": "#181e4a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
